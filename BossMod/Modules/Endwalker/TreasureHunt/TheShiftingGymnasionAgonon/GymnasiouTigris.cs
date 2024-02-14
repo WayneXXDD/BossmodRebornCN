@@ -6,7 +6,7 @@ namespace BossMod.Endwalker.TreasureHunt.GymnasiouTigris
     public enum OID : uint
     {
         Boss = 0x3D29, //R=5.75
-        BossAdd = 0x3D2A, //R=3.5
+        BossAdd = 0x3D42, //R=3.5
         BossHelper = 0x233C,
         GymnasticGarlic = 0x3D51, // R0,840, icon 3, needs to be killed in order from 1 to 5 for maximum rewards, despawn if not killed fast enough
         GymnasticQueen = 0x3D53, // R0,840, icon 5, needs to be killed in order from 1 to 5 for maximum rewards, despawn if not killed fast enough
