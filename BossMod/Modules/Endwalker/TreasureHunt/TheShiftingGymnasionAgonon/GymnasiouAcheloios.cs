@@ -19,7 +19,7 @@ namespace BossMod.Endwalker.TreasureHunt.ShiftingGymnasionAgonon.GymnasiouAchelo
 
     public enum AID : uint
     {
-        AutoAttack2 = 870, // Boss/BossAdd->player, no cast, single-target
+        AutoAttack = 870, // Boss/BossAdd->player, no cast, single-target
         DoubleHammerA = 32284, // Boss->self, 4,2s cast, single-target
         DoubleHammerB = 32281, // Boss->self, 4,2s cast, single-target
         DoubleHammer = 32859, // BossHelper->self, 5,0s cast, range 30 180-degree cone
