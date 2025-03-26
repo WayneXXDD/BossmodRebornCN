@@ -4,7 +4,7 @@ class Hotspot(BossModule module) : Components.GenericAOEs(module)
 {
     private static readonly AOEShapeCone cone = new(21f, 45f.Degrees());
     public readonly List<AOEInstance> AOEs = new(16);
-
+    private readonly PayThePiper _kb = module.FindComponent<PayThePiper>()!;
     private static readonly uint[] _songs = [(uint)OID.SongOfDurance, (uint)OID.SongOfOblivion, (uint)OID.SongOfSorrow, (uint)OID.SongOfFire];
 
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
@@ -28,7 +28,9 @@ class Hotspot(BossModule module) : Components.GenericAOEs(module)
                 aoe.Risky = true;
             }
             else
-                aoe.Risky = false;
+            {
+                aoe.Risky = _kb == null || _kb != null && _kb.State.Count != 0;
+            }
         }
         return aoes.Slice(NumCasts, maxC);
     }
@@ -83,7 +85,7 @@ class Hotspot(BossModule module) : Components.GenericAOEs(module)
     {
         base.AddAIHints(slot, actor, assignment, hints);
         var count = AOEs.Count;
-        if (count == 0 || count == 16 && NumCasts >= 15 || count == 8 && NumCasts >= 7)
+        if (count == 0 || count == 16 && NumCasts >= 15 || count == 8 && NumCasts >= 7 || _kb != null && _kb.State.Count != 0)
             return;
         // force ai to stay close to the borders of the 4 panels since there is usually just 1.2s between hits
         hints.AddForbiddenZone(ShapeDistance.InvertedCross(Ex7Suzaku.ArenaCenter, default, 20f, 1f), DateTime.MaxValue);
