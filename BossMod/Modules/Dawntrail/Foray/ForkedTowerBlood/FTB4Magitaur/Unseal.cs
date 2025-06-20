@@ -8,19 +8,14 @@ sealed class Unseal(BossModule module) : Components.GenericAOEs(module)
     private DateTime activation;
     private AOEInstance? _aoe;
 
-    public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
-    {
-        if (actor.Role == Role.Tank)
-        {
-            return Utils.ZeroOrOne(ref _aoe);
-        }
-        return [];
-    }
+    public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor) => Utils.ZeroOrOne(ref _aoe);
 
     public override void Update()
     {
         if (isClose is not bool close)
+        {
             return;
+        }
         targets.Clear();
         List<Actor>[] squareActors = [new(16), new(16), new(16)];
 
@@ -52,41 +47,38 @@ sealed class Unseal(BossModule module) : Components.GenericAOEs(module)
             }
         }
 
-        SelectTargetsFromSquare(squareActors[0]);
-        SelectTargetsFromSquare(squareActors[1]);
-        SelectTargetsFromSquare(squareActors[2]);
-
-        void SelectTargetsFromSquare(List<Actor> actors)
+        for (var i = 0; i < 3; ++i)
         {
-            var count = actors.Count;
-            Span<(Actor actor, float distSq)> distances = new (Actor, float)[count];
+            var square = squareActors[i];
+            var countS = square.Count;
+            Span<(Actor actor, float distSq)> distances = new (Actor, float)[countS];
 
-            for (var i = 0; i < count; ++i)
+            for (var j = 0; j < countS; ++j)
             {
-                var p = actors[i];
+                var p = square[j];
                 var distSq = (p.Position - primaryPos).LengthSq();
-                distances[i] = (p, distSq);
+                distances[j] = (p, distSq);
             }
 
-            var counttargets = Math.Min(2, count);
-            for (var i = 0; i < counttargets; ++i)
+            var counttargets = Math.Min(2, countS);
+            for (var j = 0; j < counttargets; ++j)
             {
-                var selIdx = i;
-                for (var j = i + 1; j < count; ++j)
+                var selIdx = j;
+                for (var k = j + 1; k < countS; ++k)
                 {
-                    var distJSq = distances[j].distSq;
+                    var distJSq = distances[k].distSq;
                     var distSelIdx = distances[selIdx].distSq;
                     var isBetter = close ? distJSq < distSelIdx : distJSq > distSelIdx;
                     if (isBetter)
-                        selIdx = j;
+                        selIdx = k;
                 }
 
-                if (selIdx != i)
+                if (selIdx != j)
                 {
-                    (distances[selIdx], distances[i]) = (distances[i], distances[selIdx]);
+                    (distances[selIdx], distances[j]) = (distances[j], distances[selIdx]);
                 }
 
-                targets.Add(distances[i].actor);
+                targets.Add(distances[j].actor);
             }
         }
     }
@@ -96,10 +88,22 @@ sealed class Unseal(BossModule module) : Components.GenericAOEs(module)
         if (spell.Action.ID is var id && id is (uint)AID.Unseal1 or (uint)AID.Unseal2)
         {
             isClose = id == (uint)AID.Unseal2;
-            activation = Module.CastFinishAt(spell, 8f);
-            _aoe = new(FTB4Magitaur.CircleMinusSquares, Arena.Center, default, activation);
+            activation = Module.CastFinishAt(spell, 8d);
+            SetAOE();
         }
     }
+
+    public override void OnCastFinished(Actor caster, ActorCastInfo spell)
+    {
+        if (isClose == null && spell.Action.ID == (uint)AID.ForkedFury)
+        {
+            isClose = Module.PrimaryActor.FindStatus((uint)SID.Unsealed) is ActorStatus status && status.Extra == 0x353u;
+            activation = Module.CastFinishAt(spell, 6.2d);
+            SetAOE();
+        }
+    }
+
+    private void SetAOE() => _aoe = new(FTB4Magitaur.CircleMinusSquares, Arena.Center, default, activation);
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
@@ -126,7 +130,9 @@ sealed class Unseal(BossModule module) : Components.GenericAOEs(module)
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (isClose is not bool close || actor.IsDead)
+        {
             return;
+        }
         if (actor.Role == Role.Tank)
         {
             var inSquare = -1;
@@ -138,11 +144,7 @@ sealed class Unseal(BossModule module) : Components.GenericAOEs(module)
                     break;
                 }
             }
-            if (inSquare < 0)
-            {
-                hints.Add("Get on a square if needed!", false);
-                return;
-            }
+
             List<Actor> squareActors = new(16);
             var primaryPos = Module.PrimaryActor.Position;
             var count = players.Count;
@@ -159,12 +161,12 @@ sealed class Unseal(BossModule module) : Components.GenericAOEs(module)
                 }
             }
 
-            if (squareActors.Count < 2)
+            var countS = squareActors.Count;
+            if (countS < 2)
                 return;
 
             var targetsOnSquare = new List<Actor>(2);
 
-            var countS = squareActors.Count;
             Span<(Actor actor, float distSq)> distances = new (Actor, float)[countS];
 
             for (var i = 0; i < countS; ++i)
