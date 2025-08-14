@@ -1,6 +1,7 @@
 namespace BossMod.Dawntrail.Extreme.Ex5Necron;
 
 sealed class GrandCross(BossModule module) : Components.RaidwideCast(module, (uint)AID.GrandCross);
+sealed class GrandCrossRW(BossModule module) : Components.RaidwideCast(module, (uint)AID.GrandCrossProximity);
 sealed class NeutronRing(BossModule module) : Components.RaidwideCastDelay(module, (uint)AID.NeutronRingVisual, (uint)AID.NeutronRing, 2.6d);
 
 sealed class GrandCrossArenaChange(BossModule module) : Components.GenericAOEs(module)
@@ -15,16 +16,16 @@ sealed class GrandCrossArenaChange(BossModule module) : Components.GenericAOEs(m
     {
         if (spell.Action.ID == (uint)AID.ArenaChangeVisual)
         {
-            _aoe = [new(donut, Ex5Necron.ArenaCenter, default, Module.CastFinishAt(spell, 1.1d))];
+            _aoe = [new(donut, Trial.T05Necron.Necron.ArenaCenter, default, Module.CastFinishAt(spell, 1.1d))];
             aoeInit = true;
         }
     }
 
     public override void OnEventDirectorUpdate(uint updateID, uint param1, uint param2, uint param3, uint param4)
     {
-        if (updateID == 0x8000000D && param1 == 0x2)
+        if (updateID == 0x8000000D && param1 == 0x2u)
         {
-            Arena.Bounds = Ex5Necron.CircleArena;
+            Arena.Bounds = Trial.T05Necron.Necron.CircleArena;
             aoeInit = false;
         }
     }
