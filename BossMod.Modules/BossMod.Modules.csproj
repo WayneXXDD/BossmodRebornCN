@@ -28,4 +28,8 @@
       <ExcludeAssets>runtime</ExcludeAssets>
     </ProjectReference>
   </ItemGroup>
+
+  <Target Name="CopyDll" AfterTargets="Build">
+    <Copy SourceFiles="$(OutDir)\$(AssemblyName).dll" DestinationFolder="$(AppData)\vbm\modules" />
+  </Target>
 </Project>
