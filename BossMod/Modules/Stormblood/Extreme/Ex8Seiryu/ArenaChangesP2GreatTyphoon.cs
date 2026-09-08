@@ -1,5 +1,3 @@
-using TerraFX.Interop.Windows;
-
 namespace BossMod.Stormblood.Extreme.Ex8Seiryu;
 
 sealed class ArenaChanges(BossModule module) : BossComponent(module)
@@ -13,7 +11,7 @@ sealed class ArenaChanges(BossModule module) : BossComponent(module)
     }
 }
 
-sealed class GreatTyphoonCone(BossModule module) : Components.SimpleAOEs(module, (uint)AID.GreatTyphoonCone, new AOEShapeDonutSector(20f, 45f, 15f.Degrees()), arenaProjectionLayers: [0f], restrictToArenaProjectionLayer: true);
+sealed class GreatTyphoonCone(BossModule module) : Components.SimpleAOEs(module, (uint)AID.GreatTyphoonCone, new AOEShapeDonutSector(20f, 45f, 15f.Degrees()), arenaProjectionLayer: 0, restrictToArenaProjectionLayer: true);
 
 sealed class GreatTyphoonDonut(BossModule module) : Components.GenericAOEs(module)
 {
@@ -33,7 +31,8 @@ sealed class GreatTyphoonDonut(BossModule module) : Components.GenericAOEs(modul
         };
         if (shape != null)
         {
-            _aoe = [new(shape, spell.LocXZ, default, Module.CastFinishAt(spell), actorID: caster.InstanceID, arenaProjectionLayer: 0, restrictToArenaProjectionLayer: true)];
+            var pos = spell.LocXZ;
+            _aoe = [new(shape, pos, default, Module.CastFinishAt(spell), actorID: caster.InstanceID, arenaProjectionLayer: 0, shapeDistance: shape.Distance(pos, default), restrictToArenaProjectionLayer: true)];
         }
     }
 
