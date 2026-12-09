@@ -242,6 +242,11 @@ public sealed class InconstantGardener(WorldState ws, Actor primary) : OpenWorld
             || !PrimaryActor.IsTargetable || PrimaryActor.IsDeadOrDestroyed)
             return;
 
+        var ai = Service.Config.Get<AI.AIConfig>();
+        if (AI.AIManager.Instance?.Beh == null || ai.ForbidMovement || !ai.FollowTarget
+            || !ai.FollowDuringCombat || !ai.FollowDuringActiveBossModule)
+            return;
+
         // A module reload can leave rotation without a melee goal. Offer one through the
         // normal pathfinder, while leaving forced-march positioning and avoidance in charge.
         if (hints.GoalZones.Count != 0 || hints.DesiredFacing != null || hints.ForcedMarchImminent || actor.PendingKnockbacks.Count != 0
