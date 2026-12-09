@@ -232,4 +232,28 @@ sealed class InconstantGardenerStates : StateMachineBuilder {
     NameID = 2079u,
     SortOrder = 1,
     PlanLevel = 0)]
-public sealed class InconstantGardener(WorldState ws, Actor primary) : OpenWorldFate(ws, primary);
+public sealed class InconstantGardener(WorldState ws, Actor primary) : OpenWorldFate(ws, primary)
+{
+    protected override void CalculateModuleAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        base.CalculateModuleAIHints(slot, actor, assignment, hints);
+
+        if (actor.Role is not (Role.Tank or Role.Melee) || !actor.InCombat || actor.TargetID != PrimaryActor.InstanceID
+            || !PrimaryActor.IsTargetable || PrimaryActor.IsDeadOrDestroyed)
+            return;
+
+        var ai = Service.Config.Get<AI.AIConfig>();
+        if (AI.AIManager.Instance?.Beh == null || ai.ForbidMovement || !ai.FollowTarget
+            || !ai.FollowDuringCombat || !ai.FollowDuringActiveBossModule)
+            return;
+
+        // A module reload can leave rotation without a melee goal. Offer one through the
+        // normal pathfinder, while leaving forced-march positioning and avoidance in charge.
+        if (hints.GoalZones.Count != 0 || hints.DesiredFacing != null || hints.ForcedMarchImminent || actor.PendingKnockbacks.Count != 0
+            || actor.FindStatus((uint)SID.ForwardMarch) != null || actor.FindStatus((uint)SID.AboutFace) != null
+            || actor.FindStatus((uint)SID.ForcedMarch) != null)
+            return;
+
+        hints.GoalZones.Add(AIHints.GoalSingleTarget(PrimaryActor, PrimaryActor.HitboxRadius + 2.8f, 0.25f));
+    }
+}
