@@ -4,7 +4,7 @@
   "InternalName": "BossModReborn",
   "RepoUrl": "https://github.com/WayneXXDD/BossmodRebornCN",
   "Description": "支持斗兽自走棋部分线路",
-  "Changelog": "7.5.6.18 將 DTR 的 AI 開關狀態顯示為 AI: On 或 AI: Off。",
+  "Changelog": "7.5.6.19 修正 DSR 團滅復活時 P2 騎神被舊物件占用的問題。",
   "ApplicableVersion": "any",
   "Tags": [
     "combat",
@@ -29,7 +29,7 @@
     "https://raw.githubusercontent.com/FFXIV-CombatReborn/BossmodReborn/master/Data/image2.png",
     "https://raw.githubusercontent.com/FFXIV-CombatReborn/BossmodReborn/master/Data/image3.png"
   ],
-  "AssemblyVersion": "7.5.6.18",
-  "DownloadLinkInstall": "https://github.com/WayneXXDD/BossmodRebornCN/releases/download/7.5.6.18/latest.zip",
-  "DownloadLinkUpdate": "https://github.com/WayneXXDD/BossmodRebornCN/releases/download/7.5.6.18/latest.zip"
+  "AssemblyVersion": "7.5.6.19",
+  "DownloadLinkInstall": "https://github.com/WayneXXDD/BossmodRebornCN/releases/download/7.5.6.19/latest.zip",
+  "DownloadLinkUpdate": "https://github.com/WayneXXDD/BossmodRebornCN/releases/download/7.5.6.19/latest.zip"
 }

@@ -48,6 +48,24 @@ public sealed class DSW2(WorldState ws, Actor primary) : BossModule(ws, primary,
 
     public override bool ShouldPrioritizeAllEnemies => true;
 
+    // Wipe recovery can expose a short-lived, already engaged Thordan while the
+    // player is still dead. Do not require player aggro for a normal party pull.
+    protected override bool CheckPull() =>
+        base.CheckPull() && Raid.Player() is not { IsDead: true, InCombat: false };
+
+    // The manager queues a second actor with the same OID behind an active module.
+    // Only yield a stale P2 instance after the replacement actually exists.
+    public override bool CheckReset()
+    {
+        if (StateMachine.ActivePhaseIndex != 0 || !PrimaryActor.IsDestroyed)
+            return false;
+
+        foreach (var next in Enemies((uint)OID.BossP2))
+            if (next.InstanceID != PrimaryActor.InstanceID && !next.IsDeadOrDestroyed)
+                return true;
+        return false;
+    }
+
     protected override void UpdateModule()
     {
         switch (StateMachine.ActivePhaseIndex)
