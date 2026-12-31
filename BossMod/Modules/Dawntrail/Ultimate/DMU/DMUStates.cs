@@ -286,7 +286,24 @@ sealed class DMUStates : StateMachineBuilder {
             .ActivateOnEnter<P5ForsakenGround>()
             .ActivateOnEnter<P5ForsakenStack>();
 
-        Timeout(id + 0x500000u, 30.0f, "P5 Unknown");
+        ActorCast(id + 0x10000u, _module.KefkaP5, AID.ForsakenCast, 1.3f, 10.0f, true, "Forsaken")
+            .DeactivateOnExit<P5ForsakenRaidWide>();
+
+        // Give each resolution a separate timer. A confirmed enrage can recover
+        // the timeline even when a whole stack/raidwide pair was not received.
+        for (var i = 1; i <= 7; ++i)
+        {
+            var step = i;
+            var stack = (step & 1) != 0;
+            var label = stack ? $"Forsaken Stack {(step + 1) / 2}" : $"Forsaken Raidwide {step / 2}";
+            SimpleState(id + (uint)(step + 1) * 0x10000u, stack ? 5.1f : 3.1f, label)
+                .Raw.Update = _ => Module.FindComponent<P5ForsakenStack>()?.Resolved >= step ||
+                    _module.KefkaP5()?.CastInfo?.Action.ID == (uint)AID._Ability_ForsakenNull ? 0 : -1;
+        }
+
+        ActorCast(id + 0x90000u, _module.KefkaP5, AID._Ability_ForsakenNull, 5.1f, 26.0f, true, "Enrage")
+            .DeactivateOnEnter<P5ForsakenStack>()
+            .DeactivateOnEnter<P5ForsakenBait>();
     }
 
     // TODO update raidwides to actually use actors instead since it should now be fixed and able to find the boss correctly
@@ -458,7 +475,7 @@ sealed class DMUStates : StateMachineBuilder {
         var state2 = Condition(id + 0x60u, 0.8f, () => Module.FindComponent<FireCrystal>()?.NumCasts > 0 || Module.FindComponent<WaterCrystal>()?.NumCasts > 0, "1st Crystal");
         DeactivateCrystalElement(state2);
 
-        ActorCast(id + 0x70u, _module.ExdeathP3, AID.ThunderIII, 3.4f, 5.0f, true, "Tankbuster cast")
+        ActorCast(id + 0x70u, _module.ExdeathP3, AID.ThunderIIITBCast, 3.4f, 5.0f, true, "Tankbuster cast")
             .ActivateOnEnter<ThunderIIITB>();
         ComponentCondition<ThunderIIITB>(id + 0x75u, 0.1f, static comp => comp.NumCasts > 0, "Tankbuster 1st hit");
         ComponentCondition<ThunderIIITB>(id + 0x80u, 3.0f, static comp => comp.NumCasts > 1, "Tankbuster 2nd hit")
@@ -522,7 +539,7 @@ sealed class DMUStates : StateMachineBuilder {
             .DeactivateOnExit<UltimaBlaster>()
             .DeactivateOnExit<UltimaBlasterLimitCut>();
 
-        ActorCast(id + 0x200u, _module.ExdeathP3, AID.ThunderIII, 1.0f, 5.0f, true, "Tankbuster cast")
+        ActorCast(id + 0x200u, _module.ExdeathP3, AID.ThunderIIITBCast, 1.0f, 5.0f, true, "Tankbuster cast")
             .ActivateOnEnter<ThunderIIITB>();
         ComponentCondition<ThunderIIITB>(id + 0x205u, 0.1f, static comp => comp.NumCasts > 0, "Tankbuster 1st hit");
         ComponentCondition<ThunderIIITB>(id + 0x210u, 3.1f, static comp => comp.NumCasts > 1, "Tankbuster 2nd hit")
@@ -552,7 +569,7 @@ sealed class DMUStates : StateMachineBuilder {
 
         ComponentCondition<BlackHole>(id + 0x270u, 7.4f, static comp => comp.NumCasts == 1, "Tethers set 1-1");
 
-        ActorCastStart(id + 0x280u, _module.ExdeathP3, AID.ThunderIII, 5.3f, true, "Tankbuster cast")
+        ActorCastStart(id + 0x280u, _module.ExdeathP3, AID.ThunderIIITBCast, 5.3f, true, "Tankbuster cast")
             .ActivateOnEnter<ThunderIIITB>();
         ComponentCondition<BlackHole>(id + 0x290u, 1.8f, static comp => comp.NumCasts > 1, "Tethers set 1-2");
         ComponentCondition<ThunderIIITB>(id + 0x295u, 3.2f, static comp => comp.NumCasts > 0, "Tankbuster 1st hit");

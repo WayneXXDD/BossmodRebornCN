@@ -826,7 +826,34 @@ sealed class P5ForsakenBait(DMU module) : Components.GenericBaitProximity(module
     }
 }
 
-sealed class P5ForsakenStack(BossModule module) : Components.StackTogether(module, (uint)IconID.StackShare, 5.0f, 6.0f);
+sealed class P5ForsakenStack(BossModule module) : Components.StackTogether(module, (uint)IconID.StackShare, 5.0f, 6.0f)
+{
+    public int Resolved { get; private set; }
+    private DateTime lastResolve;
+
+    // A single stack icon can be lost. Advance from actual damage instead of
+    // the target list, which also expires just before the stack resolves.
+    public override void OnEventCast(Actor caster, ActorCastEvent spell)
+    {
+        var action = (AID)spell.Action.ID;
+        if (action is not (AID.ForsakenBonds or AID._Ability_Forsaken2))
+        {
+            return;
+        }
+
+        // Stacks and raidwides alternate, at least 3s apart. A repeat of the
+        // same action one full cycle later recovers a missed intervening hit.
+        var isStack = action == AID.ForsakenBonds;
+        var expectedStack = (Resolved & 1) == 0;
+        if (Resolved > 0 && WorldState.CurrentTime < lastResolve.AddSeconds(isStack == expectedStack ? 1 : 4))
+        {
+            return;
+        }
+
+        Resolved += isStack == expectedStack ? 1 : 2;
+        lastResolve = WorldState.CurrentTime;
+    }
+}
 
 /*
     ForsakenAOEBait = 47928, // Helper->self, 5.0s cast, range 8 circle - Bait puddle
